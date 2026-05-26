@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Dearest</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        body {
+            background: radial-gradient(circle at center, #0a0d1a 0%, #020204 100%);
+            overflow: hidden;
+        }
+        /* Soft background glowing ambient particles */
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255,145,175,0.4) 0%, rgba(255,145,175,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        /* Pulsing ring highlights around hearts */
+        .glow-ring {
+            stroke: rgba(255, 105, 180, 0.3);
+            stroke-width: 1.5;
+            fill: none;
+        }
+    </style>
+</head>
+<body class="w-full h-screen flex flex-col items-center justify-center relative select-none">
+
+    <div id="particle-container" class="absolute inset-0 z-0"></div>
+
+    <div class="z-10 flex flex-col items-center justify-between w-full max-w-5xl h-full py-8 px-4 text-center">
+        
+        <div id="canvas-area" class="w-full max-w-[650px] aspect-[4/3] relative flex items-center justify-center mt-2">
+            <svg id="bouquet-svg" viewBox="0 0 800 600" class="w-full h-full drop-shadow-[0_10px_30px_rgba(0,0,0,0.7)]">
+                
+                <defs>
+                    <linearGradient id="petalGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#e05375" />
+                        <stop offset="40%" stop-color="#ff7fa0" />
+                        <stop offset="95%" stop-color="#ffaec5" />
+                        <stop offset="100%" stop-color="#ffe3ec" />
+                    </linearGradient>
+
+                    <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="50%" stop-color="#fff5a1" />
+                        <stop offset="100%" stop-color="#f0b62b" stop-opacity="0" />
+                    </radialGradient>
+
+                    <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0c3012" />
+                        <stop offset="50%" stop-color="#1b5e20" />
+                        <stop offset="100%" stop-color="#0b2910" />
+                    </linearGradient>
+
+                    <linearGradient id="leafGradLeft" x1="100%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#0a290f" />
+                        <stop offset="50%" stop-color="#144d1d" />
+                        <stop offset="100%" stop-color="#2e853c" />
+                    </linearGradient>
+
+                    <linearGradient id="leafGradRight" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0a290f" />
+                        <stop offset="50%" stop-color="#144d1d" />
+                        <stop offset="100%" stop-color="#2e853c" />
+                    </linearGradient>
+
+                    <filter id="glowExp" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="6" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                </defs>
+
+                <g id="bg-hearts" opacity="0">
+                    <circle class="glow-ring" cx="620" cy="180" r="45" />
+                    <circle class="glow-ring" cx="620" cy="180" r="25" />
+                    <path fill="#f36886" opacity="0.75" d="M615,175 A8,8 0 0,1 631,175 A8,8 0 0,1 647,175 Q647,192 631,208 Q615,192 615,175 Z" transform="rotate(-15 631 175) scale(0.9)"/>
+                    
+                    <circle class="glow-ring" cx="180" cy="350" r="55" />
+                    <path fill="#f36886" opacity="0.8" d="M165,340 A10,10 0 0,1 185,340 A10,10 0 0,1 205,340 Q205,362 185,382 Q165,362 165,340 Z" transform="rotate(10 185 340)"/>
+                    
+                    <path fill="#e54d70" opacity="0.6" d="M690,160 A12,12 0 0,1 714,160 A12,12 0 0,1 738,160 Q738,187 714,210 Q690,187 690,160 Z" transform="scale(0.7) translate(320, -20) rotate(-5)"/>
+                    <path fill="#e54d70" opacity="0.6" d="M720,450 A12,12 0 0,1 744,450 A12,12 0 0,1 768,450 Q768,477 744,500 Q720,477 720,450 Z" transform="scale(0.6) translate(480, 260) rotate(20)"/>
+                </g>
+
+                <g id="fireflies" opacity="0" filter="url(#glowExp)">
+                    <circle cx="410" cy="125" r="4" fill="#fffa9e" />
+                    <circle cx="280" cy="220" r="3" fill="#fffba8" />
+                    <circle cx="530" cy="240" r="4.5" fill="#fffca1" />
+                    <circle cx="360" cy="310" r="3.5" fill="#fffba8" />
+                </g>
+
+                <g id="stems-and-leaves" opacity="0">
+                    <path d="M 400,560 Q 380,450 310,290" fill="none" stroke="url(#stemGrad)" stroke-width="6" />
+                    <path d="M 400,560 Q 400,420 400,240" fill="none" stroke="url(#stemGrad)" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M 400,560 Q 420,450 490,290" fill="none" stroke="url(#stemGrad)" stroke-width="6" />
+                    <path d="M 400,560 Q 360,440 230,340" fill="none" stroke="url(#stemGrad)" stroke-width="5.5" />
+                    <path d="M 400,560 Q 440,440 570,340" fill="none" stroke="url(#stemGrad)" stroke-width="5.5" />
+
+                    <path fill="url(#leafGradLeft)" d="M 370,480 C 310,470 270,410 280,360 C 310,390 350,440 370,480 Z" />
+                    <path fill="url(#leafGradLeft)" d="M 385,420 C 320,380 290,310 320,270 C 340,310 370,370 385,420 Z" />
+                    <path fill="url(#leafGradLeft)" d="M 350,340 C 290,300 280,220 320,190 C 340,230 350,290 350,340 Z" />
+
+                    <path fill="url(#leafGradRight)" d="M 430,480 C 490,470 530,410 520,360 C 490,390 450,440 430,480 Z" />
+                    <path fill="url(#leafGradRight)" d="M 415,420 C 480,380 510,310 480,270 C 460,310 430,370 415,420 Z" />
+                    <path fill="url(#leafGradRight)" d="M 450,340 C 510,300 520,220 480,190 C 460,230 450,290 450,340 Z" />
+                    
+                    <path fill="none" stroke="#1d6325" stroke-width="3" d="M 230,490 Q 210,320 225,180" stroke-linecap="round" />
+                    <path fill="none" stroke="#1d6325" stroke-width="3" d="M 570,490 Q 590,320 575,180" stroke-linecap="round" />
+                </g>
+
+                <g id="flower-center" transform="translate(400, 240) scale(0)">
+                    <g class="petal-group">
+                        <path fill="url(#petalGrad)" d="M 0,0 C -35,-45 -45,-85 0,-105 C 45,-85 35,-45 0,0 Z" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -55,-15 -85,-40 -95,10 C -65,45 -35,25 0,0 Z" transform="rotate(35)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -55,-15 -85,-40 -95,10 C -65,45 -35,25 0,0 Z" transform="rotate(105)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -55,-15 -85,-40 -95,10 C -65,45 -35,25 0,0 Z" transform="rotate(170)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -35,-45 -45,-85 0,-105 C 45,-85 35,-45 0,0 Z" transform="rotate(235)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -35,-45 -45,-85 0,-105 C 45,-85 35,-45 0,0 Z" transform="rotate(295)" />
+                    </g>
+                    <circle cx="0" cy="-5" r="24" fill="url(#centerGlow)" />
+                    <ellipse cx="0" cy="-5" rx="14" ry="7" fill="#fffbc4" opacity="0.9"/>
+                </g>
+
+                <g id="flower-mid-left" transform="translate(310, 290) scale(0)">
+                    <g class="petal-group">
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(-20)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(40)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(100)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(160)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(220)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(280)" />
+                    </g>
+                    <circle cx="0" cy="-3" r="20" fill="url(#centerGlow)" />
+                    <ellipse cx="0" cy="-3" rx="11" ry="5" fill="#fffbc4" opacity="0.9"/>
+                </g>
+
+                <g id="flower-mid-right" transform="translate(490, 290) scale(0)">
+                    <g class="petal-group">
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(15)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(75)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(135)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(195)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(255)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -30,-40 -40,-75 0,-95 C 40,-75 30,-40 0,0 Z" transform="rotate(315)" />
+                    </g>
+                    <circle cx="0" cy="-3" r="20" fill="url(#centerGlow)" />
+                    <ellipse cx="0" cy="-3" rx="11" ry="5" fill="#fffbc4" opacity="0.9"/>
+                </g>
+
+                <g id="flower-low-left" transform="translate(230, 340) scale(0)">
+                    <g class="petal-group">
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(-35)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(25)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(85)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(145)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(205)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(265)" />
+                    </g>
+                    <circle cx="0" cy="-2" r="17" fill="url(#centerGlow)" />
+                </g>
+
+                <g id="flower-low-right" transform="translate(570, 340) scale(0)">
+                    <g class="petal-group">
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(35)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(95)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(155)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(215)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(275)" />
+                        <path fill="url(#petalGrad)" d="M 0,0 C -25,-35 -35,-65 0,-85 C 25,-65 25,-35 0,0 Z" transform="rotate(335)" />
+                    </g>
+                    <circle cx="0" cy="-2" r="17" fill="url(#centerGlow)" />
+                </g>
+            </svg>
+        </div>
+
+        <div class="w-full max-w-2xl min-h-[140px] flex items-center justify-center px-8 mb-4">
+            <p id="romantic-message" class="text-white font-serif text-xl md:text-3xl leading-relaxed tracking-wide opacity-0 filter drop-shadow-[0_0_15px_rgba(255,145,175,0.4)]">
+                Happy monthsary satin loveee loveee koooo, <br class="hidden md:inline">
+                Thank you loveee sa mga pag iintindi, at sa pagmamahal sakin . <br>
+                <span class="text-pink-300 font-medium text-2xl md:text-4xl block mt-2">Mahal na mahal kitaaaa loveeeee.</span>”
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            setupParticleSystem();
+            triggerCinematicFlow();
+        });
+
+        // Creates a rich ambient glowing particle field
+        function setupParticleSystem() {
+            const container = document.getElementById('particle-container');
+            const totalParticles = 45;
+
+            for (let i = 0; i < totalParticles; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const dimensions = Math.random() * 7 + 4;
+                particle.style.width = `${dimensions}px`;
+                particle.style.height = `${dimensions}px`;
+                
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                container.appendChild(particle);
+
+                // Natural organic slow floating vectors
+                gsap.to(particle, {
+                    x: () => Math.random() * 80 - 40,
+                    y: () => Math.random() * -140 - 50,
+                    opacity: () => Math.random() * 0.8 + 0.1,
+                    duration: () => Math.random() * 9 + 6,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+            }
+        }
+
+        // Orchestrates the premium blooming timeline sequence
+        function triggerCinematicFlow() {
+            const timeline = gsap.timeline();
+
+            // 1. Structural green architecture fades into scope smoothly
+            timeline.to("#stems-and-leaves", { opacity: 1, duration: 2.2, ease: "power2.out" });
+
+            // 2. Centerpiece premium flower unfolds dynamically (Scale + Petal Extension)
+            timeline.to("#flower-center", { 
+                scale: 1, 
+                duration: 2.6, 
+                ease: "elastic.out(1, 0.8)" 
+            }, "-=1.2");
+            
+            timeline.fromTo("#flower-center .petal-group path", 
+                { scale: 0.1, transformOrigin: "center bottom" },
+                { scale: 1, duration: 2.2, ease: "power2.out", stagger: 0.12 },
+                "-=2.4"
+            );
+
+            // 3. Side flanking flowers bloom outward successively forming the full bouquet cluster
+            timeline.to(["#flower-mid-left", "#flower-mid-right"], {
+                scale: 1,
+                duration: 2.2,
+                stagger: 0.4,
+                ease: "back.out(1.4)"
+            }, "-=1.4");
+
+            timeline.fromTo(["#flower-mid-left .petal-group path", "#flower-mid-right .petal-group path"],
+                { scale: 0.2, transformOrigin: "center bottom" },
+                { scale: 1, duration: 1.8, ease: "power1.out", stagger: 0.08 },
+                "-=2.2"
+            );
+
+            // 4. Low perimeter accent flowers finish expanding
+            timeline.to(["#flower-low-left", "#flower-low-right"], {
+                scale: 1,
+                duration: 1.8,
+                stagger: 0.3,
+                ease: "back.out(1.2)"
+            }, "-=1.0");
+
+            // 5. Ambient glowing environment overlay finishes loading
+            timeline.to("#bg-hearts", { opacity: 0.85, duration: 2, ease: "power1.inOut" }, "-=1.5");
+            timeline.to("#fireflies", { opacity: 0.9, duration: 2.5, ease: "sine.inOut" }, "-=2");
+
+            // Continuous premium breathing/floating idle sequence for the whole bouquet structure
+            timeline.to("#bouquet-svg", {
+                y: -10,
+                repeat: -1,
+                yoyo: true,
+                duration: 3.5,
+                ease: "sine.inOut"
+            });
+
+            // 6. Hearts & Text message transitions upward gracefully underneath the bouquet layout
+            timeline.to("#romantic-message", {
+                opacity: 1,
+                y: -12,
+                duration: 2.8,
+                ease: "power3.out"
+            }, "-=1.2");
+        }
+    </script>
+</body>
+</html>
